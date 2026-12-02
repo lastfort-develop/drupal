@@ -1,0 +1,25 @@
+{#
+/**
+ * @file
+ * ページャー（簡易版）。
+ */
+#}
+{% if items %}
+  <nav class="mt-8" aria-label="{{ 'Pagination'|t }}">
+    <ul class="flex flex-wrap items-center gap-1">
+      {% if items.first %}<li><a href="{{ items.first.href }}" class="rounded-md border border-slate-300 px-3 py-1.5 hover:border-primary hover:text-primary">{{ 'First'|t }}</a></li>{% endif %}
+      {% if items.previous %}<li><a href="{{ items.previous.href }}" rel="prev" class="rounded-md border border-slate-300 px-3 py-1.5 hover:border-primary hover:text-primary">{{ 'Previous'|t }}</a></li>{% endif %}
+      {% for key, item in items.pages %}
+        <li>
+          {% if current == key %}
+            <span aria-current="page" class="rounded-md bg-primary px-3 py-1.5 font-semibold text-white">{{ key }}</span>
+          {% else %}
+            <a href="{{ item.href }}" class="rounded-md border border-slate-300 px-3 py-1.5 hover:border-primary hover:text-primary">{{ key }}</a>
+          {% endif %}
+        </li>
+      {% endfor %}
+      {% if items.next %}<li><a href="{{ items.next.href }}" rel="next" class="rounded-md border border-slate-300 px-3 py-1.5 hover:border-primary hover:text-primary">{{ 'Next'|t }}</a></li>{% endif %}
+      {% if items.last %}<li><a href="{{ items.last.href }}" class="rounded-md border border-slate-300 px-3 py-1.5 hover:border-primary hover:text-primary">{{ 'Last'|t }}</a></li>{% endif %}
+    </ul>
+  </nav>
+{% endif %}

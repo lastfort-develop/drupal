@@ -1,0 +1,30 @@
+{#
+/**
+ * @file
+ * フィールド。ラベル表示パターンに応じた最小限の上書き。
+ */
+#}
+{%
+  set classes = [
+    'field',
+    'field--name-' ~ field_name|clean_class,
+    'field--type-' ~ field_type|clean_class,
+    'field--label-' ~ label_display,
+  ]
+%}
+{% if label_hidden %}
+  {% if multiple %}
+    <div{{ attributes.addClass(classes) }}>
+      {% for item in items %}<div{{ item.attributes }}>{{ item.content }}</div>{% endfor %}
+    </div>
+  {% else %}
+    {% for item in items %}<div{{ attributes.addClass(classes) }}>{{ item.content }}</div>{% endfor %}
+  {% endif %}
+{% else %}
+  <div{{ attributes.addClass(classes) }}>
+    <div{{ title_attributes.addClass('mb-1 font-bold') }}>{{ label }}</div>
+    {% if multiple %}<div>{% endif %}
+    {% for item in items %}<div{{ item.attributes }}>{{ item.content }}</div>{% endfor %}
+    {% if multiple %}</div>{% endif %}
+  </div>
+{% endif %}

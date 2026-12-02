@@ -1,0 +1,133 @@
+lastfort_tailwind.settings:
+  type: theme_settings
+  label: 'Lastfort Tailwind settings'
+  mapping:
+    container_width:
+      type: integer
+      label: 'Container width'
+    header_layout:
+      type: string
+      label: 'Header layout'
+    main_layout:
+      type: string
+      label: 'Main layout'
+    footer_layout:
+      type: string
+      label: 'Footer layout'
+    sticky_header:
+      type: boolean
+      label: 'Sticky header'
+    header_style:
+      type: string
+      label: 'Header style'
+    show_top_bar:
+      type: boolean
+      label: 'Show top bar'
+    top_bar_text:
+      type: string
+      label: 'Top bar text'
+    show_hero:
+      type: boolean
+      label: 'Show hero'
+    hero_title:
+      type: string
+      label: 'Hero title'
+    hero_subtitle:
+      type: text
+      label: 'Hero subtitle'
+    hero_button_text:
+      type: string
+      label: 'Hero button text'
+    hero_button_url:
+      type: string
+      label: 'Hero button URL'
+    hero_align:
+      type: string
+      label: 'Hero alignment'
+    sidebar_first_width:
+      type: string
+      label: 'Sidebar first width'
+    copyright_text:
+      type: string
+      label: 'Copyright text'
+    footer_note:
+      type: text
+      label: 'Footer note'
+    font_family:
+      type: string
+      label: 'Font family'
+    custom_font_family:
+      type: string
+      label: 'Custom font family'
+    custom_font_stylesheet_url:
+      type: string
+      label: 'Custom font stylesheet URL'
+    heading_font_family:
+      type: string
+      label: 'Heading font family'
+    base_font_size:
+      type: integer
+      label: 'Base font size'
+    base_line_height:
+      type: string
+      label: 'Base line height'
+    heading_weight:
+      type: string
+      label: 'Heading weight'
+    enable_fontawesome:
+      type: boolean
+      label: 'Enable FontAwesome'
+    primary_color:
+      type: string
+      label: 'Primary color'
+    accent_color:
+      type: string
+      label: 'Accent color'
+    header_bg_color:
+      type: string
+      label: 'Header background color'
+    header_text_color:
+      type: string
+      label: 'Header text color'
+    footer_bg_color:
+      type: string
+      label: 'Footer background color'
+    footer_text_color:
+      type: string
+      label: 'Footer text color'
+    link_color:
+      type: string
+      label: 'Link color'
+    social_x:
+      type: string
+      label: 'X URL'
+    social_facebook:
+      type: string
+      label: 'Facebook URL'
+    social_instagram:
+      type: string
+      label: 'Instagram URL'
+    social_linkedin:
+      type: string
+      label: 'LinkedIn URL'
+    social_youtube:
+      type: string
+      label: 'YouTube URL'
+    social_github:
+      type: string
+      label: 'GitHub URL'
+    head_code:
+      type: text
+      label: 'Head code'
+    body_begin_code:
+      type: text
+      label: 'Body begin code'
+    body_end_code:
+      type: text
+      label: 'Body end code'
+    enable_custom_css:
+      type: boolean
+      label: 'Enable custom CSS'
+    custom_css:
+      type: text
+      label: 'Custom CSS'

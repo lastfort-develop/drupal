@@ -1,0 +1,43 @@
+name: 'Lastfort Tailwind'
+type: theme
+description: 'Drupal 11 / 12 両対応・Tailwind CSS v4 ベースのカスタムテーマ骨組み。Edu X 風の詳細テーマ設定（ロゴ／ファビコン／フォント／色／レイアウト／Custom CSS／Insert Codes）付き。'
+package: Custom
+core_version_requirement: ^11 || ^12
+base theme: false
+
+libraries:
+  - lastfort_tailwind/global
+
+# 有効にすると管理画面「テーマ > 設定」に標準のトグル類が出る（Edu X 画面上部と同じ）
+features:
+  - logo
+  - favicon
+  - name
+  - slogan
+  - node_user_picture
+  - comment_user_picture
+  - comment_user_verification
+
+# ブロック配置（管理 > サイト構築 > ブロックレイアウト）で使うリージョン
+regions:
+  top_bar: 'Top bar'
+  header: 'Header（ロゴ・サイト名）'
+  primary_menu: 'Primary menu'
+  secondary_menu: 'Secondary menu'
+  search: 'Search'
+  hero: 'Hero / Homepage slider'
+  breadcrumb: 'Breadcrumb'
+  highlighted: 'Highlighted'
+  help: 'Help'
+  content_top: 'Content top'
+  content: 'Content'
+  sidebar_first: 'Sidebar first'
+  sidebar_second: 'Sidebar second'
+  content_bottom: 'Content bottom'
+  footer_top: 'Footer top'
+  footer_first: 'Footer first'
+  footer_second: 'Footer second'
+  footer_third: 'Footer third'
+  footer_fourth: 'Footer fourth'
+  footer: 'Footer'
+  footer_bottom: 'Footer bottom'

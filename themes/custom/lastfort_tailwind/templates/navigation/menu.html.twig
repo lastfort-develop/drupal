@@ -1,0 +1,33 @@
+{#
+/**
+ * @file
+ * メインメニュー。デスクトップは横並び＋ドロップダウン、モバイルは縦並び。
+ * page.html.twig 側のラッパー（.main-menu / モバイル用 nav）が見た目を切り替える。
+ */
+#}
+{% import _self as menus %}
+{{ menus.menu_links(items, attributes, 0) }}
+{% macro menu_links(items, attributes, menu_level) %}
+  {% import _self as menus %}
+  {% if items %}
+    {% if menu_level == 0 %}
+      <ul{{ attributes.addClass('flex flex-col lg:flex-row lg:flex-wrap lg:items-center') }}>
+    {% else %}
+      <ul class="hidden min-w-52 bg-white py-2 shadow-lg lg:absolute lg:left-0 lg:top-full lg:z-50 lg:group-hover:block [&_a]:!text-slate-700">
+    {% endif %}
+    {% for item in items %}
+      <li{{ item.attributes.addClass(['relative', item.is_expanded ? 'group lg:relative']) }}>
+        <span class="flex items-center">
+          {{ link(item.title, item.url, { 'class': [item.in_active_trail ? 'text-accent font-semibold'] }) }}
+          {% if item.is_expanded %}
+            <button type="button" data-lf-submenu-toggle aria-expanded="false" class="px-2 lg:hidden" aria-label="{{ 'Submenu'|t }}">
+              <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
+            </button>
+          {% endif %}
+        </span>
+        {% if item.below %}{{ menus.menu_links(item.below, attributes, menu_level + 1) }}{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+{% endmacro %}

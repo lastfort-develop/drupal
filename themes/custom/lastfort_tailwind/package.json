@@ -1,0 +1,1 @@
+{"description":"Build assets for the Lastfort Tailwind Drupal theme (Tailwind CSS v4 + Vite).","devDependencies":{"@tailwindcss/vite":"^4.3.0","tailwindcss":"^4.3.0","vite":"^8.0.0"},"name":"lastfort-tailwind-theme","private":true,"scripts":{"build":"vite build","dev":"vite build --watch"},"type":"module","version":"1.0.0"}

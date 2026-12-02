@@ -1,0 +1,27 @@
+{#
+/**
+ * @file
+ * ノード。一覧（ティーザー）はカード、全文は記事として表示。
+ */
+#}
+<article{{ attributes.addClass(view_mode == 'teaser' ? 'rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md' : '') }}>
+  {{ title_prefix }}
+  {% if label and not page %}
+    <h2{{ title_attributes.addClass('mb-2 text-2xl') }}>
+      <a href="{{ url }}" rel="bookmark" class="text-slate-900 hover:text-primary">{{ label }}</a>
+    </h2>
+  {% endif %}
+  {{ title_suffix }}
+  {% if display_submitted %}
+    <footer class="mb-4 flex items-center gap-3 text-sm text-slate-500">
+      {{ author_picture }}
+      <div{{ author_attributes }}>
+        {% trans %}Submitted by {{ author_name }} on {{ date }}{% endtrans %}
+        {{ metadata }}
+      </div>
+    </footer>
+  {% endif %}
+  <div{{ content_attributes.addClass('space-y-4 leading-relaxed [&_img]:rounded-lg') }}>
+    {{ content }}
+  </div>
+</article>

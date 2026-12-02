@@ -1,0 +1,13 @@
+{#
+/**
+ * @file
+ * リージョン。ラッパーは最小限にして、見た目は置かれた場所側で決める。
+ */
+#}
+{% if content %}
+  {% if region in ['hero'] %}
+    <div{{ attributes }}>{{ content }}</div>
+  {% else %}
+    <div{{ attributes.addClass('space-y-6') }}>{{ content }}</div>
+  {% endif %}
+{% endif %}

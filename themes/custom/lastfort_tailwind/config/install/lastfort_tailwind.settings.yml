@@ -1,0 +1,67 @@
+# テーマ設定の初期値（theme-settings.php のデフォルトと揃える）
+logo:
+  use_default: true
+favicon:
+  use_default: true
+features:
+  logo: true
+  favicon: true
+  name: true
+  slogan: true
+  node_user_picture: true
+  comment_user_picture: true
+  comment_user_verification: true
+
+
+container_width: 1400
+header_layout: 'full_width'
+main_layout: 'contained'
+footer_layout: 'full_width'
+
+sticky_header: true
+header_style: 'dark'
+show_top_bar: true
+top_bar_text: ''
+
+show_hero: true
+hero_title: 'Accelerate Your Business with Our Drupal Solutions.'
+hero_subtitle: 'Drupalは、個人、企業、コミュニティ、組織がウェブサイト上でコンテンツを公開するためのプラットフォームです。'
+hero_button_text: '事業内容を見る'
+hero_button_url: '/services'
+hero_align: 'left'
+
+sidebar_first_width: 'quarter'
+
+copyright_text: '© [year] LASTFORT Co., Ltd.'
+footer_note: ''
+
+font_family: 'noto_sans_jp'
+custom_font_family: ''
+custom_font_stylesheet_url: ''
+heading_font_family: 'inherit'
+base_font_size: 16
+base_line_height: '1.8'
+heading_weight: '700'
+enable_fontawesome: true
+
+primary_color: '#1f2350'
+accent_color: '#f2b705'
+header_bg_color: '#1f2350'
+header_text_color: '#ffffff'
+footer_bg_color: '#17193d'
+footer_text_color: '#e5e7eb'
+link_color: '#2563eb'
+
+social_x: ''
+social_facebook: ''
+social_instagram: ''
+social_linkedin: ''
+social_youtube: ''
+social_github: ''
+
+head_code: ''
+body_begin_code: ''
+body_end_code: ''
+
+enable_custom_css: false
+custom_css: ''

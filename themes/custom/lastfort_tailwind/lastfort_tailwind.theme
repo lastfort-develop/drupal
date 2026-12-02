@@ -1,0 +1,159 @@
+<?php
+
+/**
+ * @file
+ * Lastfort Tailwind の preprocess 等。
+ *
+ * テーマ設定（theme-settings.php）の値を CSS 変数（--lf-*）と
+ * テンプレート変数に橋渡しする。色・コンテナ幅・フォントは
+ * Tailwind 側が var() 経由で受けるため、設定変更に再ビルドは不要。
+ */
+
+/**
+ * フォント選択肢 → [font-family の値, Google Fonts の CSS URL（あれば）]。
+ */
+function _lastfort_tailwind_font(string $key, string $custom_family = '', string $custom_url = ''): array {
+  $map = [
+    'noto_sans_jp' => ['"Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif', 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap'],
+    'zen_kaku_gothic_new' => ['"Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif', 'https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap'],
+    'm_plus_1p' => ['"M PLUS 1p", "Hiragino Kaku Gothic ProN", sans-serif', 'https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;500;700;800&display=swap'],
+    'system' => ['-apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif', NULL],
+  ];
+  if ($key === 'custom') {
+    return [$custom_family !== '' ? $custom_family : $map['system'][0], $custom_url !== '' ? $custom_url : NULL];
+  }
+  return $map[$key] ?? $map['noto_sans_jp'];
+}
+
+/**
+ * 色の値が #rrggbb 形式のときだけ通す（style タグへの注入対策）。
+ */
+function _lastfort_tailwind_color($value, string $default): string {
+  return is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? $value : $default;
+}
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function lastfort_tailwind_preprocess_html(array &$variables) {
+  $t = static fn (string $key, $default = NULL) => theme_get_setting($key, 'lastfort_tailwind') ?? $default;
+
+  [$font_family, $font_url] = _lastfort_tailwind_font(
+    (string) $t('font_family', 'noto_sans_jp'),
+    (string) $t('custom_font_family', ''),
+    (string) $t('custom_font_stylesheet_url', ''),
+  );
+  $heading_key = (string) $t('heading_font_family', 'inherit');
+  [$heading_family, $heading_url] = $heading_key === 'inherit'
+    ? [$font_family, NULL]
+    : _lastfort_tailwind_font($heading_key);
+
+  $urls = array_unique(array_filter([$font_url, $heading_url]));
+  foreach ($urls as $i => $url) {
+    $variables['#attached']['html_head_link'][] = [
+      ['rel' => 'stylesheet', 'href' => $url],
+      'lastfort_font_' . $i,
+    ];
+  }
+  if ($urls) {
+    $variables['#attached']['html_head_link'][] = [
+      ['rel' => 'preconnect', 'href' => 'https://fonts.gstatic.com', 'crossorigin' => ''],
+      'lastfort_font_preconnect',
+    ];
+  }
+
+  if ($t('enable_fontawesome', TRUE)) {
+    $variables['#attached']['library'][] = 'lastfort_tailwind/fontawesome';
+  }
+
+  $container = (int) $t('container_width', 1400);
+  $container = max(960, min(1920, $container));
+  $vars = [
+    '--lf-primary' => _lastfort_tailwind_color($t('primary_color'), '#1f2350'),
+    '--lf-accent' => _lastfort_tailwind_color($t('accent_color'), '#f2b705'),
+    '--lf-header-bg' => _lastfort_tailwind_color($t('header_bg_color'), '#1f2350'),
+    '--lf-header-text' => _lastfort_tailwind_color($t('header_text_color'), '#ffffff'),
+    '--lf-footer-bg' => _lastfort_tailwind_color($t('footer_bg_color'), '#17193d'),
+    '--lf-footer-text' => _lastfort_tailwind_color($t('footer_text_color'), '#e5e7eb'),
+    '--lf-link' => _lastfort_tailwind_color($t('link_color'), '#2563eb'),
+    '--lf-container' => $container . 'px',
+    '--lf-font-family' => $font_family,
+    '--lf-heading-font-family' => $heading_family,
+    '--lf-base-font-size' => ((int) $t('base_font_size', 16)) . 'px',
+    '--lf-line-height' => (string) $t('base_line_height', '1.8'),
+    '--lf-heading-weight' => (string) $t('heading_weight', '700'),
+  ];
+  // ヘッダーが白背景スタイルのときは背景・文字色の設定を上書きする。
+  if ($t('header_style', 'dark') === 'light') {
+    $vars['--lf-header-bg'] = '#ffffff';
+    $vars['--lf-header-text'] = '#1f2937';
+  }
+  $css = ':root{' . implode('', array_map(static fn ($k, $v) => $k . ':' . $v . ';', array_keys($vars), $vars)) . '}';
+  $variables['#attached']['html_head'][] = [
+    ['#type' => 'html_tag', '#tag' => 'style', '#value' => $css],
+    'lastfort_tailwind_vars',
+  ];
+
+  if ($t('enable_custom_css', FALSE) && trim((string) $t('custom_css', '')) !== '') {
+    $variables['#attached']['html_head'][] = [
+      ['#type' => 'html_tag', '#tag' => 'style', '#value' => (string) $t('custom_css')],
+      'lastfort_tailwind_custom_css',
+    ];
+  }
+
+  // Insert Codes（html.html.twig で raw 出力する）。
+  $variables['head_code'] = (string) $t('head_code', '');
+  $variables['body_begin_code'] = (string) $t('body_begin_code', '');
+  $variables['body_end_code'] = (string) $t('body_end_code', '');
+
+  $variables['attributes']['class'][] = 'header-layout--' . (string) $t('header_layout', 'full_width');
+  $variables['attributes']['class'][] = 'main-layout--' . (string) $t('main_layout', 'contained');
+}
+
+/**
+ * Implements hook_preprocess_page().
+ */
+function lastfort_tailwind_preprocess_page(array &$variables) {
+  $t = static fn (string $key, $default = NULL) => theme_get_setting($key, 'lastfort_tailwind') ?? $default;
+
+  $variables['lf'] = [
+    'header_layout' => (string) $t('header_layout', 'full_width'),
+    'main_layout' => (string) $t('main_layout', 'contained'),
+    'footer_layout' => (string) $t('footer_layout', 'full_width'),
+    'sticky_header' => (bool) $t('sticky_header', TRUE),
+    'show_top_bar' => (bool) $t('show_top_bar', TRUE),
+    'top_bar_text' => (string) $t('top_bar_text', ''),
+    'sidebar_first_width' => (string) $t('sidebar_first_width', 'quarter'),
+    'copyright' => str_replace('[year]', date('Y'), (string) $t('copyright_text', '')),
+    'footer_note' => (string) $t('footer_note', ''),
+  ];
+
+  // 組み込みヒーロー（Hero リージョンが空で、フロントページのときだけ）。
+  $variables['lf_hero'] = NULL;
+  if ($t('show_hero', TRUE) && \Drupal::service('path.matcher')->isFrontPage()) {
+    $variables['lf_hero'] = [
+      'title' => (string) $t('hero_title', ''),
+      'subtitle' => (string) $t('hero_subtitle', ''),
+      'button_text' => (string) $t('hero_button_text', ''),
+      'button_url' => (string) $t('hero_button_url', ''),
+      'align' => (string) $t('hero_align', 'left'),
+    ];
+  }
+
+  $social = [];
+  foreach ([
+    'social_x' => ['X', 'fa-brands fa-x-twitter'],
+    'social_facebook' => ['Facebook', 'fa-brands fa-facebook-f'],
+    'social_instagram' => ['Instagram', 'fa-brands fa-instagram'],
+    'social_linkedin' => ['LinkedIn', 'fa-brands fa-linkedin-in'],
+    'social_youtube' => ['YouTube', 'fa-brands fa-youtube'],
+    'social_github' => ['GitHub', 'fa-brands fa-github'],
+  ] as $key => [$label, $icon]) {
+    $url = trim((string) $t($key, ''));
+    if ($url !== '') {
+      $social[] = ['label' => $label, 'icon' => $icon, 'url' => $url];
+    }
+  }
+  $variables['lf_social'] = $social;
+}
+

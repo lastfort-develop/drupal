@@ -1,0 +1,35 @@
+{#
+/**
+ * @file
+ * html テンプレート。Insert Codes（head_code 等）はテーマ設定から raw で出力。
+ */
+#}
+{%
+  set body_classes = [
+    logged_in ? 'user-logged-in',
+    not root_path ? 'path-frontpage' : 'path-' ~ root_path|clean_class,
+    node_type ? 'node--type-' ~ node_type|clean_class,
+    db_offline ? 'db-offline',
+  ]
+%}
+<!DOCTYPE html>
+<html{{ html_attributes }}>
+  <head>
+    <head-placeholder token="{{ placeholder_token }}">
+    <title>{{ head_title|safe_join(' | ') }}</title>
+    <css-placeholder token="{{ placeholder_token }}">
+    <js-placeholder token="{{ placeholder_token }}">
+    {% if head_code %}{{ head_code|raw }}{% endif %}
+  </head>
+  <body{{ attributes.addClass(body_classes) }}>
+    {% if body_begin_code %}{{ body_begin_code|raw }}{% endif %}
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:px-4 focus:py-2">
+      {{ 'Skip to main content'|t }}
+    </a>
+    {{ page_top }}
+    {{ page }}
+    {{ page_bottom }}
+    <js-bottom-placeholder token="{{ placeholder_token }}">
+    {% if body_end_code %}{{ body_end_code|raw }}{% endif %}
+  </body>
+</html>

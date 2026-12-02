@@ -1,0 +1,17 @@
+global:
+  version: VERSION
+  css:
+    theme:
+      assets/dist/style.css: {}
+  js:
+    assets/dist/main.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+# テーマ設定で ON のときだけ読み込む（preprocess で attach）
+fontawesome:
+  version: 6.5.2
+  css:
+    theme:
+      https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css: { type: external, minified: true }

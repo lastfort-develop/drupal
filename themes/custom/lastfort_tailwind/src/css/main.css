@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Twig / SDC / JS の中にあるクラスを Tailwind の走査対象に明示する */
+@source "../../templates";
+@source "../../components";
+@source "../js";
+
+/*
+ * テーマ設定（管理画面）から渡される CSS 変数を Tailwind の色・フォントに橋渡しする。
+ * 値は .theme の preprocess で :root に --lf-* として差し込まれる。
+ */
+@theme inline {
+  --color-primary: var(--lf-primary, #1f2350);
+  --color-accent: var(--lf-accent, #f2b705);
+  --color-headerbg: var(--lf-header-bg, #1f2350);
+  --color-headertext: var(--lf-header-text, #ffffff);
+  --color-footerbg: var(--lf-footer-bg, #17193d);
+  --color-footertext: var(--lf-footer-text, #e5e7eb);
+  --color-link: var(--lf-link, #2563eb);
+  --font-sans: var(--lf-font-family, "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif);
+  --font-heading: var(--lf-heading-font-family, var(--lf-font-family, "Noto Sans JP", sans-serif));
+}
+
+@layer base {
+  html {
+    font-size: var(--lf-base-font-size, 16px);
+  }
+  body {
+    @apply font-sans text-slate-800 antialiased;
+    line-height: var(--lf-line-height, 1.8);
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: var(--lf-heading-weight, 700);
+    line-height: 1.35;
+  }
+  a {
+    color: var(--color-link);
+  }
+  /* Drupal のフォーム部品の最低限の見た目 */
+  input[type="text"], input[type="email"], input[type="password"],
+  input[type="search"], input[type="url"], input[type="tel"],
+  select, textarea {
+    @apply w-full rounded-md border border-slate-300 px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30;
+  }
+  input[type="submit"], button.form-submit {
+    @apply inline-flex cursor-pointer items-center rounded-md bg-primary px-5 py-2.5 font-semibold text-white transition hover:opacity-90;
+  }
+  label {
+    @apply mb-1 block font-medium;
+  }
+  .form-item {
+    @apply mb-4;
+  }
+}
+
+@layer components {
+  /* テーマ設定「Container width」を受ける中央寄せコンテナ */
+  .lf-container {
+    width: min(100% - 2rem, var(--lf-container, 1400px));
+    margin-inline: auto;
+  }
+  .btn-accent {
+    @apply inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3 font-bold text-slate-900 transition hover:brightness-95;
+  }
+  .btn-outline {
+    @apply inline-flex items-center gap-2 rounded-md border border-white/60 px-6 py-3 font-bold text-white transition hover:bg-white/10;
+  }
+  /* ローカルタスク（表示／編集タブ） */
+  .tabs.primary {
+    @apply mb-6 flex flex-wrap gap-1 border-b border-slate-200;
+  }
+  .tabs.primary a {
+    @apply -mb-px block border-b-2 border-transparent px-4 py-2 text-slate-600 hover:text-primary;
+  }
+  .tabs.primary a.is-active {
+    @apply border-primary font-semibold text-primary;
+  }
+  /* メインメニュー（デスクトップ） */
+  .main-menu a {
+    @apply block px-3 py-2 font-medium text-headertext/90 hover:text-accent;
+  }
+  .main-menu li.menu-item--expanded > a::after {
+    content: " +";
+    @apply text-accent;
+  }
+}

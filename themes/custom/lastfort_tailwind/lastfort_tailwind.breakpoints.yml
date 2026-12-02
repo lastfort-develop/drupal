@@ -1,0 +1,21 @@
+lastfort_tailwind.mobile:
+  label: Mobile
+  mediaQuery: '(max-width: 767px)'
+  weight: 0
+  multipliers:
+    - 1x
+    - 2x
+lastfort_tailwind.narrow:
+  label: Narrow
+  mediaQuery: '(min-width: 768px) and (max-width: 1023px)'
+  weight: 1
+  multipliers:
+    - 1x
+    - 2x
+lastfort_tailwind.wide:
+  label: Wide
+  mediaQuery: '(min-width: 1024px)'
+  weight: 2
+  multipliers:
+    - 1x
+    - 2x

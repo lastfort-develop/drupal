@@ -1,0 +1,103 @@
+{#
+/**
+ * @file
+ * ページレイアウト。リージョン構成はブロックレイアウト画面と対応。
+ * レイアウト幅（full/contained）はテーマ設定 lf.* で切り替える。
+ */
+#}
+<div class="flex min-h-screen flex-col">
+
+  {% if lf.show_top_bar and (page.top_bar or lf.top_bar_text) %}
+    <div class="bg-slate-900 text-sm text-slate-200">
+      <div class="lf-container flex items-center justify-between gap-4 py-1.5">
+        {% if page.top_bar %}{{ page.top_bar }}{% else %}<p>{{ lf.top_bar_text }}</p>{% endif %}
+        {% if page.secondary_menu %}<nav class="hidden md:block [&_a]:px-2 [&_a]:text-slate-200">{{ page.secondary_menu }}</nav>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <header{{ lf.sticky_header ? ' data-lf-sticky' : '' }} class="{{ lf.sticky_header ? 'sticky top-0 z-40 ' : '' }}bg-headerbg text-headertext">
+    <div class="{{ lf.header_layout == 'contained' ? 'lf-container' : 'w-full px-4' }} flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
+      {% if page.header %}<div class="flex items-center [&_img]:h-10 [&_img]:w-auto [&_svg]:h-10 [&_svg]:w-auto">{{ page.header }}</div>{% endif %}
+      {% if page.primary_menu %}
+        <nav class="main-menu ml-auto hidden items-center lg:flex" aria-label="{{ 'Main menu'|t }}">
+          {{ page.primary_menu }}
+        </nav>
+      {% endif %}
+      {% if page.search %}<div class="hidden w-56 md:block [&_input]:py-1.5">{{ page.search }}</div>{% endif %}
+      <button type="button" data-lf-menu-toggle aria-controls="lf-mobile-menu" aria-expanded="false"
+        class="ml-auto inline-flex items-center rounded-md border border-white/40 px-3 py-2 lg:hidden">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        <span class="ml-2">{{ 'Menu'|t }}</span>
+      </button>
+    </div>
+    <div id="lf-mobile-menu" class="hidden border-t border-white/15 lg:hidden">
+      {% if page.primary_menu %}<nav class="[&_a]:block [&_a]:px-4 [&_a]:py-2.5 [&_ul_ul]:pl-4">{{ page.primary_menu }}</nav>{% endif %}
+      {% if page.search %}<div class="px-4 pb-4">{{ page.search }}</div>{% endif %}
+    </div>
+  </header>
+
+  {% if page.hero %}
+    <section class="bg-headerbg text-headertext">{{ page.hero }}</section>
+  {% elseif lf_hero %}
+    <section class="bg-headerbg text-headertext">
+      <div class="lf-container py-16 md:py-24 {{ lf_hero.align == 'center' ? 'text-center' : '' }}">
+        <h1 class="max-w-3xl text-4xl font-black leading-tight md:text-5xl {{ lf_hero.align == 'center' ? 'mx-auto' : '' }}">{{ lf_hero.title }}</h1>
+        {% if lf_hero.subtitle %}<p class="mt-5 max-w-2xl text-lg text-headertext/85 {{ lf_hero.align == 'center' ? 'mx-auto' : '' }}">{{ lf_hero.subtitle }}</p>{% endif %}
+        {% if lf_hero.button_text and lf_hero.button_url %}
+          <p class="mt-8"><a class="btn-accent" href="{{ lf_hero.button_url }}">{{ lf_hero.button_text }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if page.breadcrumb %}
+    <div class="lf-container mt-4 text-sm text-slate-500 [&_a]:text-slate-500">{{ page.breadcrumb }}</div>
+  {% endif %}
+
+  {% if page.highlighted %}<div class="lf-container mt-4">{{ page.highlighted }}</div>{% endif %}
+  {% if page.help %}<div class="lf-container mt-4">{{ page.help }}</div>{% endif %}
+
+  <main id="main-content" class="flex-1">
+    <div class="{{ lf.main_layout == 'contained' ? 'lf-container' : 'w-full px-4' }} py-8">
+      {% if page.content_top %}<div class="mb-8">{{ page.content_top }}</div>{% endif %}
+      <div class="flex flex-col gap-10 lg:flex-row">
+        {% if page.sidebar_first %}
+          <aside class="order-2 shrink-0 lg:order-1 {{ lf.sidebar_first_width == 'third' ? 'lg:w-1/3' : 'lg:w-1/4' }}">{{ page.sidebar_first }}</aside>
+        {% endif %}
+        <div class="order-1 min-w-0 flex-1 lg:order-2">{{ page.content }}</div>
+        {% if page.sidebar_second %}
+          <aside class="order-3 shrink-0 lg:w-1/4">{{ page.sidebar_second }}</aside>
+        {% endif %}
+      </div>
+      {% if page.content_bottom %}<div class="mt-8">{{ page.content_bottom }}</div>{% endif %}
+    </div>
+  </main>
+
+  <footer class="bg-footerbg text-footertext">
+    {% if page.footer_top %}<div class="lf-container border-b border-white/10 py-8">{{ page.footer_top }}</div>{% endif %}
+    {% if page.footer_first or page.footer_second or page.footer_third or page.footer_fourth %}
+      <div class="{{ lf.footer_layout == 'contained' ? 'lf-container' : 'w-full px-4' }} grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4 [&_a]:text-footertext/85 [&_a:hover]:text-accent [&_h2]:mb-3 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-white">
+        {% if page.footer_first %}<div>{{ page.footer_first }}</div>{% endif %}
+        {% if page.footer_second %}<div>{{ page.footer_second }}</div>{% endif %}
+        {% if page.footer_third %}<div>{{ page.footer_third }}</div>{% endif %}
+        {% if page.footer_fourth %}<div>{{ page.footer_fourth }}</div>{% endif %}
+      </div>
+    {% endif %}
+    {% if page.footer %}<div class="lf-container pb-6">{{ page.footer }}</div>{% endif %}
+    <div class="border-t border-white/10">
+      <div class="lf-container flex flex-wrap items-center gap-4 py-5 text-sm text-footertext/75">
+        {% if lf.copyright %}<p>{{ lf.copyright }}</p>{% endif %}
+        {% if lf.footer_note %}<p>{{ lf.footer_note }}</p>{% endif %}
+        {% if lf_social %}
+          <ul class="ml-auto flex gap-3">
+            {% for item in lf_social %}
+              <li><a href="{{ item.url }}" target="_blank" rel="noopener" aria-label="{{ item.label }}" class="text-footertext/85 hover:text-accent"><i class="{{ item.icon }} text-lg" aria-hidden="true"></i></a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if page.footer_bottom %}<div class="w-full">{{ page.footer_bottom }}</div>{% endif %}
+      </div>
+    </div>
+  </footer>
+</div>

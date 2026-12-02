@@ -1,0 +1,14 @@
+{#
+/**
+ * @file
+ * ブロック。タイトルはリージョン側の文脈に合わせて控えめに装飾する。
+ */
+#}
+<div{{ attributes }}>
+  {{ title_prefix }}
+  {% if label %}
+    <h2{{ title_attributes.addClass('mb-3 text-lg font-bold') }}>{{ label }}</h2>
+  {% endif %}
+  {{ title_suffix }}
+  {% block content %}{{ content }}{% endblock %}
+</div>

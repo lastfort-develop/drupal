@@ -1,0 +1,22 @@
+{#
+/**
+ * @file
+ * ステータスメッセージ。
+ */
+#}
+{% for type, messages in message_list %}
+  {%
+    set classes = {
+      'status': 'border-emerald-300 bg-emerald-50 text-emerald-900',
+      'error': 'border-red-300 bg-red-50 text-red-900',
+      'warning': 'border-amber-300 bg-amber-50 text-amber-900',
+    }
+  %}
+  <div role="{{ type == 'error' ? 'alert' : 'status' }}" aria-label="{{ type }}" class="mb-4 rounded-md border px-4 py-3 {{ classes[type]|default(classes.status) }}">
+    {% if messages|length > 1 %}
+      <ul class="list-disc space-y-1 pl-5">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>
+    {% else %}
+      {{ messages|first }}
+    {% endif %}
+  </div>
+{% endfor %}

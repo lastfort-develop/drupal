@@ -1,0 +1,22 @@
+{#
+/**
+ * @file
+ * パンくず。区切りは CSS ではなく文字で出す（Custom CSS で消していた ::before 問題を回避）。
+ */
+#}
+{% if breadcrumb %}
+  <nav aria-label="{{ 'Breadcrumb'|t }}">
+    <ol class="flex flex-wrap items-center gap-1.5">
+      {% for item in breadcrumb %}
+        <li class="flex items-center gap-1.5">
+          {% if not loop.first %}<span aria-hidden="true" class="text-slate-300">/</span>{% endif %}
+          {% if item.url %}
+            <a href="{{ item.url }}" class="hover:text-primary">{{ item.text }}</a>
+          {% else %}
+            <span aria-current="page" class="font-medium text-slate-700">{{ item.text }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+{% endif %}
