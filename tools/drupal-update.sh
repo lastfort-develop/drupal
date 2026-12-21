@@ -15,6 +15,10 @@
 #   4. composer update（drupal/core-recommended 等のコア関連）
 #   5. updatedb → キャッシュ再構築 → メンテナンスモード解除
 #   6. トップページが200か確認
+#   7. 成功したら configエクスポート → git commit → GitHubへpush
+#      （対象リポジトリ: lastfort-dx1 / lastfort-cx1 / lastfort-bbs）
+#      ※ サーバー側にgitリポジトリとpush認証（デプロイキー等）が
+#         設定されている場合のみ実行。未設定ならスキップして知らせる。
 #
 # 依存関係エラーで失敗した場合は、そのサイトは元の状態に戻ります
 # （composerが自動でrevertします）。エラーメッセージを会長に見せてください。
@@ -120,7 +124,46 @@ update_site() {
   url="$(site_url "$name")"
   code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
   echo "[$name] $url → HTTP $code"
-  [ "$code" = "200" ] && echo "[$name] 完了" || echo "[$name] 警告: 200ではありません。確認してください"
+  if [ "$code" != "200" ]; then
+    echo "[$name] 警告: 200ではありません。pushはしません。確認してください"
+    return 1
+  fi
+  echo "[$name] 更新完了"
+
+  # --- GitHubへpush ---
+  push_site "$name"
+}
+
+push_site() {
+  name="$1"
+  if [ ! -d .git ]; then
+    echo "[$name] gitリポジトリが未設定のためpushをスキップします"
+    return 0
+  fi
+  if ! git remote get-url origin >/dev/null 2>&1; then
+    echo "[$name] git remote（origin）が未設定のためpushをスキップします"
+    return 0
+  fi
+
+  # configを最新化してからcommitする
+  if [ -x ./vendor/bin/drush ]; then
+    ./vendor/bin/drush config:export -y >/dev/null 2>&1 \
+      && echo "[$name] configエクスポート完了"
+  fi
+
+  git add -A
+  if git diff --cached --quiet; then
+    echo "[$name] 変更がないためcommit/pushは不要です"
+    return 0
+  fi
+  git commit -m "Drupal core $(core_version) へ更新（$ts）" >/dev/null \
+    && echo "[$name] commit完了"
+  if git push origin HEAD; then
+    echo "[$name] GitHubへpush完了"
+  else
+    echo "[$name] pushに失敗しました。認証設定を確認してください（commitは残っています）"
+    return 1
+  fi
 }
 
 case "${1:-}" in
