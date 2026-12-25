@@ -107,6 +107,11 @@ update_site() {
     return 1
   fi
 
+  # --- scaffold上書きで消えたセキュリティヘッダーを再追加 ---
+  if [ -f scripts/ensure-security-headers.sh ]; then
+    sh scripts/ensure-security-headers.sh
+  fi
+
   # --- DB更新とキャッシュ ---
   if [ -x ./vendor/bin/drush ]; then
     ./vendor/bin/drush updatedb -y
@@ -126,6 +131,10 @@ update_site() {
   echo "[$name] $url → HTTP $code"
   if [ "$code" != "200" ]; then
     echo "[$name] 警告: 200ではありません。pushはしません。確認してください"
+    return 1
+  fi
+  if ! curl -sI "$url" | grep -qi "^strict-transport-security:"; then
+    echo "[$name] 警告: HSTSヘッダーが出ていません。pushはしません。確認してください"
     return 1
   fi
   echo "[$name] 更新完了"
